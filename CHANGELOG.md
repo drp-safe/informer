@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/drp-safe/informer/compare/v1.0.1...v1.1.0) (2026-12-05)
+
+
+### Features
+
+* fichier YAML pour l'URL d'envoi et le filtrage des images ([a76118b](https://github.com/drp-safe/informer/commit/a76118b3006a7a9f7ce6bf7d41a4904c0a3f8ae4))
+
 ## [1.0.1](https://github.com/drp-safe/informer/compare/v1.0.0...v1.0.1) (2026-11-27)
 
 
