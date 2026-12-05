@@ -1,3 +1,10 @@
+## [1.1.1](https://github.com/drp-safe/informer/compare/v1.1.0...v1.1.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* publie l'image en multi-architecture (amd64, arm64) ([2ed1b09](https://github.com/drp-safe/informer/commit/2ed1b0923b6b50f253f4aef65b91b4ecc72567f0))
+
 # [1.1.0](https://github.com/drp-safe/informer/compare/v1.0.1...v1.1.0) (2026-12-05)
 
 
