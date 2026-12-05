@@ -1,10 +1,15 @@
 # syntax=docker/dockerfile:1
-FROM golang:1.26-alpine AS builder
+# Image multi-architecture : le compilateur tourne sur l'architecture de la
+# machine de build (BUILDPLATFORM) et produit le binaire de la cible
+# (TARGETOS/TARGETARCH, fournis par buildx) ; pas d'émulation pour compiler.
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS builder
+ARG TARGETOS
+ARG TARGETARCH
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /app/informer ./cmd/informer
+RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /app/informer ./cmd/informer
 
 FROM alpine:3.22
 WORKDIR /app
