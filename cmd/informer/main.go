@@ -48,12 +48,22 @@ func run() error {
 		return fmt.Errorf("liste des pods de %s : %w", cfg.Namespace, err)
 	}
 
+	if cfg.ConfigFile != "" {
+		log.Printf("configuration lue dans %s", cfg.ConfigFile)
+	}
+	all := inventory.FromPods(pods)
+	images, removed, missing := inventory.Filter(all, cfg.Include, cfg.Exclude)
+	for _, name := range missing {
+		log.Printf("attention : %s figure dans images.include mais ne tourne pas dans %s", name, cfg.Namespace)
+	}
+
 	payload := report.Payload{
 		Namespace:   cfg.Namespace,
 		CollectedAt: time.Now().UTC().Truncate(time.Second),
-		Images:      inventory.FromPods(pods),
+		Images:      images,
 	}
-	log.Printf("namespace %s : %d pods, %d images distinctes", cfg.Namespace, len(pods), len(payload.Images))
+	log.Printf("namespace %s : %d pods, %d images distinctes, %d écartées par le filtrage, %d envoyées",
+		cfg.Namespace, len(pods), len(all), removed, len(images))
 
 	if cfg.DryRun {
 		enc := json.NewEncoder(os.Stdout)

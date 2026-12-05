@@ -11,9 +11,11 @@ resources:
 configMapGenerator:
   - name: informer-config
     literals:
-      # Valeurs à remplacer dans l'overlay (behavior: merge).
-      - REPORT_URL=https://inventory.example.com/api/images
       - HTTP_TIMEOUT=30s
+      # Pas de REPORT_URL ici : l'overlay la fournit, soit en variable
+      # (behavior: merge), soit dans config.yaml (report.base_url). Une valeur
+      # par défaut entrerait en conflit avec le fichier, et un overlay ne peut
+      # pas retirer une clé.
       # TARGET_NAMESPACE absent : le namespace du CronJob est listé.
 
 # Jamais `commonLabels`, ni `labels` avec includeSelectors : true. Kustomize
