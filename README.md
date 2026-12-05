@@ -43,9 +43,49 @@ code non nul : le Job passe en *Failed* et l'échec reste visible.
 
 ## Configuration
 
+L'URL d'envoi et le filtrage des images se règlent dans un fichier YAML. Les
+autres réglages passent par des variables d'environnement.
+
+### Fichier YAML
+
+Le programme lit `/etc/informer/config.yaml` s'il existe, ou le fichier désigné
+par `CONFIG_FILE`, qui doit alors exister. Tous les champs sont facultatifs.
+
+```yaml
+report:
+  base_url: https://app.example.com           # URL de base du POST
+  path: /api/webhooks/image-inventory?system_id=…   # complément, query permise
+images:
+  exclude:            # images jamais remontées
+    - busybox
+  include:            # si non vide, SEULES ces images sont remontées
+    - ghcr.io/acme/app
+```
+
+- **URL** : `path` est ajouté à `base_url`. Par exemple, `https://h/root` et
+  `api/x?a=1` donnent `https://h/root/api/x?a=1`. On renseigne l'URL soit dans
+  le fichier, soit par `REPORT_URL`, jamais les deux : dans ce cas, le programme
+  échoue.
+- **Listes d'images** : chaque entrée est un nom d'image sans tag. Elle
+  s'applique à tous les tags de l'image. Un tag ou un digest dans une liste est
+  refusé.
+- **Noms Docker Hub** : `postgres`, `library/postgres` et
+  `docker.io/library/postgres` désignent la même image.
+- **Ordre d'application** : `include` restreint d'abord le listing, puis
+  `exclude` en retire des images.
+- **Image dans les deux listes** : le programme échoue au démarrage et nomme
+  l'image en cause.
+- **Champ inconnu** (par exemple `exlude`) : le programme échoue. Une faute de
+  frappe ne désactive donc jamais un filtre en silence.
+- **Image de `include` absente du namespace** : le programme le signale dans
+  ses journaux, sans échouer.
+
+### Variables d'environnement
+
 | Variable | Obligatoire | Défaut | Rôle |
 |---|---|---|---|
-| `REPORT_URL` | oui (sauf `DRY_RUN`) | — | URL du `POST`, en `https://` |
+| `CONFIG_FILE` | non | `/etc/informer/config.yaml`, s'il existe | Fichier YAML à lire |
+| `REPORT_URL` | oui (sauf `DRY_RUN`), si le fichier n'a pas `report.base_url` | — | URL du `POST`, en `https://` |
 | `REPORT_TOKEN` | oui (sauf `DRY_RUN`) | — | Jeton Bearer, à fournir par un Secret ; il n'est jamais journalisé |
 | `TARGET_NAMESPACE` | non | namespace du pod | Namespace à inventorier |
 | `HTTP_TIMEOUT` | non | `30s` | Délai maximal d'un appel |
@@ -58,6 +98,7 @@ Hors du cluster, le programme utilise le kubeconfig courant :
 
 ```sh
 DRY_RUN=true TARGET_NAMESPACE=pra go run ./cmd/informer
+DRY_RUN=true TARGET_NAMESPACE=pra CONFIG_FILE=./config.yaml go run ./cmd/informer
 ```
 
 ## Déploiement (kustomize)
@@ -66,13 +107,14 @@ DRY_RUN=true TARGET_NAMESPACE=pra go run ./cmd/informer
   - la ServiceAccount ;
   - un Role limité à `list pods` et son RoleBinding ;
   - le CronJob, non-root, en système de fichiers en lecture seule, sans capacités ;
+    il monte le ConfigMap facultatif `informer-settings` en `/etc/informer` ;
   - la NetworkPolicy.
 - `deploy/kustomize/example/` est un overlay d'exemple : namespace `pra`,
-  adresses réelles, Secret.
+  adresses réelles, Secret, et `config.yaml` publié dans `informer-settings`.
 
 ```sh
 cp deploy/kustomize/example/informer.secrets.env.example deploy/kustomize/example/informer.secrets.env
-# renseigner REPORT_TOKEN, adapter REPORT_URL et les adresses du patch NetworkPolicy
+# renseigner REPORT_TOKEN, adapter config.yaml et les adresses du patch NetworkPolicy
 kubectl apply -k deploy/kustomize/example/
 ```
 

@@ -39,6 +39,12 @@ spec:
                     secretKeyRef:
                       name: informer-secrets
                       key: REPORT_TOKEN
+              # Fichier YAML facultatif (URL d'envoi, filtrage des images) : lu
+              # s'il existe, sinon seules les variables d'environnement comptent.
+              volumeMounts:
+                - name: settings
+                  mountPath: /etc/informer
+                  readOnly: true
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
@@ -50,3 +56,8 @@ spec:
                   memory: 32Mi
                 limits:
                   memory: 128Mi
+          volumes:
+            - name: settings
+              configMap:
+                name: informer-settings
+                optional: true

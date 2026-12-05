@@ -1,0 +1,18 @@
+# Configuration d'informer, montée en /etc/informer/config.yaml (ou chemin
+# donné par CONFIG_FILE). Tous les champs sont facultatifs ; un champ inconnu
+# fait échouer le programme.
+
+report:
+  # URL de base du POST, en https.
+  base_url: https://inventory.example.com
+  # Complément ajouté à base_url ; une query est permise.
+  path: /api/images?system_id=00000000-0000-0000-0000-000000000000
+
+images:
+  # Images jamais remontées. Nom seul, sans tag : tous les tags sont concernés.
+  # `busybox` et `docker.io/library/busybox` désignent la même image.
+  exclude:
+    - busybox
+  # Si la liste n'est pas vide, SEULES ces images sont remontées.
+  # Une image présente dans les deux listes fait échouer le programme.
+  include: []

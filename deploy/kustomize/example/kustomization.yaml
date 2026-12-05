@@ -17,8 +17,11 @@ configMapGenerator:
   - name: informer-config
     behavior: merge
     literals:
-      - REPORT_URL=https://inventory.example.com/api/images
       - TARGET_NAMESPACE=pra
+  # URL d'envoi et filtrage des images : monté en /etc/informer/config.yaml.
+  - name: informer-settings
+    files:
+      - config.yaml
 
 # Fichier non versionné (voir informer.secrets.env.example) contenant
 # REPORT_TOKEN=<jeton Bearer attendu par l'API destinataire>.
