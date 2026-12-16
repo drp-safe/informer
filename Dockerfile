@@ -11,7 +11,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /app/informer ./cmd/informer
 
-FROM alpine:3.22
+FROM alpine:3.25
 WORKDIR /app
 # apk upgrade: pick up security fixes published since the base image was built.
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata
