@@ -1,3 +1,10 @@
+## [1.1.2](https://github.com/drp-safe/informer/compare/v1.1.1...v1.1.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* image d'exécution alpine 3.22 → 3.25 ([12b1ca4](https://github.com/drp-safe/informer/commit/12b1ca42f2ece8b7dbc6e4ec7a19eceb1f8757f5))
+
 ## [1.1.1](https://github.com/drp-safe/informer/compare/v1.1.0...v1.1.1) (2026-12-05)
 
 
